@@ -1,0 +1,994 @@
+<!doctype html>
+<!-- Standalone design demo for #209. Open locally. All sessions, usage and actions are simulated. -->
+<html lang="zh">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Pots · 控制台演示</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --ground: #f5f6ff;
+      --text: #14233c;
+      --faint: #53617a;
+      --blue: #244fbd;
+      --solid: white;
+      --hair: #203c701e;
+      --accent: #e6edff;
+      --btn: #14233c;
+      --on: white;
+      --good: #176046;
+      --rail: #fafbff;
+    }
+    .dark {
+      color-scheme: dark;
+      --ground: #131c36;
+      --text: #f6f7ff;
+      --faint: #b9c6e0;
+      --blue: #a9c5ff;
+      --solid: #253352;
+      --hair: #c5d6ff29;
+      --accent: #334974;
+      --btn: #f6f8ff;
+      --on: #14233c;
+      --good: #90e6be;
+      --rail: #182440;
+    }
+    body {
+      margin: 0;
+      font:
+        14px/1.65 Inter,
+        system-ui,
+        sans-serif;
+      color: var(--text);
+      background: var(--ground);
+    }
+    input,
+    button,
+    textarea {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+    }
+    button,
+    summary {
+      cursor: pointer;
+    }
+    button {
+      padding: 6px 12px;
+      border-radius: 30px;
+      white-space: nowrap;
+    }
+    button:hover,
+    summary:hover {
+      background: var(--accent);
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    button:focus-visible,
+    input:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--blue);
+    }
+    header,
+    section,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    section {
+      height: 68px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--hair);
+      flex: none;
+    }
+    header {
+      background: var(--rail);
+      gap: 8px;
+    }
+    header b {
+      font-size: 22px;
+      letter-spacing: -1px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    small,
+    .muted,
+    time,
+    .label,
+    .usage,
+    footer,
+    header button,
+    header .pill {
+      font-size: 12px;
+      color: var(--faint);
+    }
+    main {
+      height: calc(100dvh - 68px);
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr);
+    }
+    nav,
+    aside {
+      background: var(--rail);
+      padding: 20px 16px;
+      overflow: auto;
+    }
+    nav {
+      border-right: 1px solid var(--hair);
+    }
+    input {
+      background: var(--ground);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      width: 100%;
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+    .label {
+      margin: 19px 12px 5px;
+      font-weight: 550;
+    }
+    nav button {
+      display: flex;
+      text-align: left;
+      width: 100%;
+      gap: 10px;
+      align-items: baseline;
+      padding: 9px 13px;
+      border-radius: 13px;
+      white-space: normal;
+    }
+    nav button > span {
+      flex: 1;
+    }
+    nav .active {
+      background: var(--accent);
+      color: var(--blue);
+    }
+    nav small {
+      font-size: 13px;
+    }
+    .usage {
+      display: flex;
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums;
+    }
+    .usage b {
+      font-weight: 450;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      order: -1;
+    }
+    article {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    section strong {
+      font-size: 17px;
+    }
+    section .pill {
+      color: var(--faint);
+      font-size: 12px;
+    }
+    section button {
+      font-size: 13px;
+    }
+    section button:last-child {
+      color: var(--faint);
+    }
+    .green,
+    .green:hover,
+    .bubble {
+      background: var(--btn);
+      color: var(--on);
+    }
+    .green:hover {
+      opacity: 0.83;
+    }
+    .green {
+      padding: 7px 18px;
+    }
+    #feed {
+      overflow: auto;
+      flex: 1;
+      padding: 24px max(20px, calc((100% - 740px) / 2));
+      font-size: 15px;
+    }
+    .bubble,
+    .msg {
+      padding: 13px 18px;
+      width: fit-content;
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+    }
+    .bubble {
+      margin: 0 0 26px auto;
+      border-radius: 21px 6px 21px 21px;
+      max-width: 85%;
+      white-space: pre-wrap;
+    }
+    .msg {
+      background: var(--solid);
+      border-radius: 6px 21px 21px 21px;
+      margin: 10px 0 20px;
+      width: 100%;
+      padding: 17px 21px;
+    }
+    #feed .row {
+      gap: 8px;
+      font-size: 13px;
+    }
+    details {
+      border-top: 1px solid var(--hair);
+      margin-top: 9px;
+      padding-top: 7px;
+    }
+    summary {
+      font:
+        13px/1.9 ui-monospace,
+        monospace;
+      overflow-wrap: anywhere;
+      color: var(--faint);
+    }
+    pre {
+      margin: 7px 0 0;
+      background: var(--ground);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font:
+        13px/1.8 ui-monospace,
+        monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .ok {
+      color: var(--good);
+    }
+    .box {
+      margin: 12px auto 24px;
+      width: min(740px, 100% - 36px);
+      background: var(--solid);
+      border-radius: 22px;
+      border: 1px solid var(--hair);
+      padding: 14px 16px;
+    }
+    .box:focus-within {
+      border-color: var(--blue);
+    }
+    textarea {
+      width: 100%;
+      resize: none;
+      height: 50px;
+      outline: none;
+      font-size: 15px;
+    }
+    aside {
+      display: none;
+      right: 0;
+      top: 68px;
+      bottom: 0;
+      width: min(310px, 100vw);
+      position: fixed;
+      border-left: 1px solid var(--hair);
+      padding: 24px;
+      z-index: 5;
+    }
+    aside.show {
+      display: block;
+    }
+    aside .row {
+      justify-content: space-between;
+      margin: 12px 0;
+    }
+    aside .label {
+      margin-left: 0;
+    }
+    aside strong {
+      font-size: 22px;
+    }
+    .bar {
+      height: 5px;
+      margin: 10px 0;
+      background: var(--hair);
+    }
+    .bar div {
+      height: 100%;
+      background: var(--blue);
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid var(--hair);
+      margin: 22px 0;
+    }
+    #menu {
+      display: none;
+    }
+    #info {
+      border: 1px solid var(--hair);
+      color: var(--text);
+    }
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 100%;
+      }
+      nav {
+        display: none;
+      }
+      nav.show {
+        display: block;
+        position: fixed;
+        inset: 68px auto 0 0;
+        width: 275px;
+        z-index: 4;
+      }
+      #menu {
+        display: block;
+      }
+      .crumb {
+        display: none;
+      }
+    }
+    @media (max-width: 560px) {
+      header,
+      section {
+        gap: 4px;
+        padding: 0 9px;
+      }
+      header button,
+      section button {
+        padding: 5px 6px;
+      }
+      header b {
+        font-size: 18px;
+      }
+      header svg {
+        width: 25px;
+      }
+      header .pill {
+        font-size: 10px;
+      }
+      section strong {
+        font-size: 14px;
+      }
+      section .green {
+        padding: 6px 10px;
+      }
+      #feed {
+        padding: 16px;
+      }
+      .msg {
+        padding: 14px;
+      }
+      footer {
+        font-size: 11px;
+      }
+      .box {
+        margin: 6px auto 12px;
+      }
+    }
+
+    nav button > .face,
+    .face {
+      flex: none;
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      background: var(--bg);
+      color: #263343;
+      border-radius: 10px;
+      position: relative;
+    }
+    nav button {
+      align-items: flex-start;
+      position: relative;
+      padding: 9px 10px;
+    }
+    nav .dot {
+      position: absolute;
+      left: 34px;
+      top: 33px;
+      box-shadow: 0 0 0 2px var(--rail);
+      border-radius: 50%;
+    }
+    nav .active .dot {
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    #feed .face {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+    }
+    #feed .face svg {
+      width: 22px;
+    }
+    #mini {
+      display: none;
+    }
+    .summary {
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 9px 0;
+      gap: 3px;
+    }
+    .summary strong {
+      font-size: 25px;
+      letter-spacing: -0.7px;
+      font-weight: 600;
+    }
+    .summary b {
+      font-weight: 600;
+    }
+    .summary .row:first-child {
+      margin-top: 0;
+    }
+    .summary hr {
+      margin: 18px 0;
+    }
+    .summary .row:last-child {
+      margin-bottom: 0;
+    }
+    .summary em {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 7px;
+      background: #6586df;
+    }
+    .summary .split,
+    .summary .violet {
+      background: #b7a3df;
+    }
+    .split,
+    .summary .bar {
+      height: 6px;
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 5px 0 12px;
+    }
+    .split i {
+      display: block;
+      height: 100%;
+      background: #6586df;
+    }
+    .mobileSummary {
+      padding: 35px 0 20px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--hair);
+    }
+    @media (min-width: 1060px) {
+      main {
+        grid-template-columns: 290px minmax(0, 1fr) 268px;
+      }
+      #mini {
+        display: block;
+        margin: 88px 20px 0 0;
+        align-self: start;
+        background: var(--rail);
+        border: 1px solid var(--hair);
+        border-radius: 18px;
+        padding: 19px;
+        max-height: calc(100dvh - 176px);
+        overflow: auto;
+      }
+      article {
+        position: relative;
+      }
+      section {
+        margin-right: -268px;
+      }
+      #feed {
+        padding-inline: max(26px, calc((100% - 740px) / 2));
+      }
+      .box {
+        width: min(740px, 100% - 52px);
+      }
+      .mobileSummary {
+        display: none;
+      }
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    nav input,
+    #totals {
+      flex: none;
+    }
+    #list {
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+    }
+    #totals {
+      border-top: 1px solid var(--hair);
+      padding: 12px 10px max(16px, env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 20px;
+    }
+    #totals .row {
+      margin: 0;
+      font-size: 12px;
+    }
+    #totals .row:first-child {
+      grid-column: 1/-1;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    #totals .row:not(:first-child) span {
+      color: var(--faint);
+    }
+    #totals .row:first-child small {
+      font-size: 14px;
+      color: var(--text);
+    }
+    @media (max-width: 820px) {
+      nav {
+        display: none;
+      }
+      nav.show {
+        display: flex;
+      }
+    }
+    @media (max-height: 430px) {
+      nav {
+        overflow-y: auto;
+      }
+      #list {
+        flex: none;
+        overflow: visible;
+      }
+    }
+  </style>
+  <header>
+    <button id="menu">☰</button><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="sky" x2="0%" y2="100%"><stop stop-color="#8eb2ff"/><stop offset=".55" stop-color="#c6c5ff"/><stop offset="1" stop-color="#ffcfb8"/></linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="url(#sky)"/>
+      <path fill="white" d="M20 18H44a10 10 0 0 1 1 20v8a4 4 0 1 1-8 0v-8H27v8a4 4 0 1 1-8 0v-8a10 10 0 0 1 1-20"/>
+      <g fill="#14233c"><ellipse cx="26" cy="28" rx="2.7" ry="4"/><ellipse cx="38" cy="28" rx="2.7" ry="4"/></g>
+    </svg><b>Pots</b
+    ><span class="crumb muted">　Agent 控制台</span><span class="push pill">模拟数据</span><button id="lang" class="tiny"></button
+    ><button id="theme" class="tiny"></button><button class="tiny" onclick="location.reload()">重置演示</button
+    ><button id="info">详情</button>
+  </header>
+  <main>
+    <nav>
+      <input id="q" placeholder="搜索 Agent 或任务…" aria-label="搜索" />
+      <div id="list"></div>
+      <div id="totals" class="summary"></div>
+    </nav>
+    <article>
+      <section id="head"></section>
+      <div id="feed"></div>
+      <div class="box">
+        <textarea id="txt" placeholder="给当前 Agent 插话…"></textarea>
+        <footer><span id="hint"></span><button class="push green" id="send">发送 ↑</button></footer>
+      </div>
+    </article>
+    <div id="mini"></div>
+    <aside id="side"></aside>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;"),
+      now = () => new Date().toTimeString().slice(0, 8);
+    const dict = {
+      全部子任务: "All children",
+      子任务: "Children",
+      控制台演示: "Console demo",
+      工作区: "Workspace",
+      控制台: "console",
+      模拟数据: "Demo",
+      重置演示: "Reset",
+      详情: "Info",
+      "搜索 Agent 或任务…": "Search agents or tasks…",
+      搜索: "Search",
+      协调编译优化任务: "Coordinate optimization",
+      "优化 ALAP 调度": "Optimize ALAP scheduling",
+      检查跨分区通信: "Check cross-partition traffic",
+      审查调度器改动: "Review scheduler changes",
+      "构建 Linux 版本": "Build for Linux",
+      更新使用文档: "Update documentation",
+      分析性能日志: "Analyze performance logs",
+      "已分配调度、分区和审查任务。": "Assigned scheduling, partitioning and review tasks.",
+      "先跑回归测试，检查物理延迟是否会影响同层节点的执行顺序。":
+        "Running regression tests to see whether physical delays affect the order of nodes at the same level.",
+      "正在统计关键路径上的跨分区边。": "Counting cross-partition edges on the critical path.",
+      "等待调度回归测试结束后再审查。": "Waiting for the scheduler regression suite before review.",
+      "构建失败，缺少 TypeScript 依赖。": "Build failed. Missing TypeScript dependencies.",
+      "已补全安装与运行说明。": "Updated installation and runtime instructions.",
+      "已完成日志分析，主要耗时集中在队列排序。": "Analysis complete. Queue sorting accounts for most of the runtime.",
+      主控: "Main",
+      历史会话: "HISTORY",
+      等待中: "Waiting",
+      失败: "Failed",
+      已完成: "Done",
+      已停止: "Stopped",
+      运行中: "Running",
+      人工接管: "Manual",
+      归还控制权: "Hand back",
+      接管: "Take over",
+      停止: "Stop",
+      "今天 · 模拟会话": "Today · Simulated session",
+      "优化 ALAP 调度，保留现有接口。先验证 delay-aware 排序，再跑回归测试。":
+        "Optimize ALAP scheduling while keeping the current API. Verify delay-aware ordering, then run regression tests.",
+      会话已停止: "Session stopped",
+      "直接指挥 ": "Direct message to ",
+      "给 ": "Message ",
+      " 发送指令…": "…",
+      只读: "Read only",
+      "独占控制 · Main 已暂停派单": "Manual · Main paused",
+      "发送 · Shift + Enter 换行": "to send · Shift + Enter for newline",
+      "发送 ↑": "Send ↑",
+      会话详情: "Session details",
+      上下文占用: "Context window",
+      使用率: "Used",
+      运行信息: "Runtime",
+      模型: "Model",
+      思考强度: "Reasoning",
+      状态: "Status",
+      待处理: "Queued",
+      控制方: "Control",
+      你: "You",
+      自主: "Auto",
+      工作目录: "Working directory",
+      "交互演示 · 所有命令和模型输出均为模拟，刷新后重置。": "Simulated commands and responses. Refresh to reset the session.",
+      等待当前工具结束: "Queued until the tool finishes",
+      "已接管 · 暂停 Main 派单，当前工具继续执行": "Manual control · Main paused, current tool still running",
+      "已归还 Main · 保留会话记录": "Returned to Main · Session preserved",
+      "并撤销未送达的指令？": "and cancel queued instructions?",
+      "已在工具步骤结束后收到指令（模拟）": "Instruction received after the tool step (demo)",
+      累计用量: "Total tokens",
+      输入: "Input",
+      输出: "Output",
+      深色: "Dark",
+      浅色: "Light",
+    };
+    let en = navigator.language.slice(0, 2) !== "zh",
+      dark = false;
+    try {
+      if (localStorage.potsLang) en = localStorage.potsLang === "en";
+      dark = localStorage.potsTheme === "dark";
+    } catch {}
+    const pattern = new RegExp(
+        Object.keys(dict)
+          .sort((a, b) => b.length - a.length)
+          .map((k) => k.replaceAll("+", "[+]"))
+          .join("|"),
+        "g",
+      ),
+      tr = (x) => (en ? x.replace(pattern, (k) => dict[k]) : x);
+    function prefs() {
+      document.documentElement.lang = en ? "en" : "zh-CN";
+      document.documentElement.classList.toggle("dark", dark);
+      document.title = tr("Pots · 控制台演示");
+      $("lang").textContent = en ? "中文" : "EN";
+      $("theme").textContent = dark ? "☀ " + tr("浅色") : "☾ " + tr("深色");
+      for (let el of document.querySelectorAll("header .crumb,header .pill,header [onclick],#info,#send")) {
+        el.dataset.zh ??= el.textContent;
+        el.textContent = tr(el.dataset.zh);
+      }
+      $("q").placeholder = tr("搜索 Agent 或任务…");
+      $("q").setAttribute("aria-label", tr("搜索"));
+      try {
+        localStorage.potsLang = en ? "en" : "zh";
+        localStorage.potsTheme = dark ? "dark" : "light";
+      } catch {}
+    }
+    $("lang").onclick = () => {
+      en = !en;
+      prefs();
+      draw();
+    };
+    $("theme").onclick = () => {
+      dark = !dark;
+      prefs();
+    };
+    let idx = 1,
+      t = 0;
+    const agents = ["Main", "Scheduler", "Partition", "Reviewer", "Build", "Docs", "Trace"].map((name, i) => ({
+      name,
+      model: ["DeepSeek V4", "Qwen3.8-27B", "GLM-5.2", "GPT-5", "DeepSeek V4", "Qwen3.8-27B", "GLM-5.2"][i],
+      input: [82400, 60520, 31600, 20130, 12400, 17500, 52600][i],
+      output: [12400, 8380, 4300, 2210, 1300, 2700, 5800][i],
+      title: [
+        "协调编译优化任务",
+        "优化 ALAP 调度",
+        "检查跨分区通信",
+        "审查调度器改动",
+        "构建 Linux 版本",
+        "更新使用文档",
+        "分析性能日志",
+      ][i],
+      state: ["运行中", "运行中", "运行中", "等待中", "失败", "已完成", "已完成"][i],
+      cmd: [
+        "pots children",
+        "pytest -q tests/test_alap.py",
+        "python check_cut.py",
+        "git diff --stat",
+        "npm run build",
+        "git diff docs/",
+        "python trace.py",
+      ][i],
+      log: [
+        "已分配调度、分区和审查任务。",
+        "先跑回归测试，检查物理延迟是否会影响同层节点的执行顺序。",
+        "正在统计关键路径上的跨分区边。",
+        "等待调度回归测试结束后再审查。",
+        "构建失败，缺少 TypeScript 依赖。",
+        "已补全安装与运行说明。",
+        "已完成日志分析，主要耗时集中在队列排序。",
+      ][i],
+      events: [],
+      queue: [],
+      draft: "",
+      k: [32, 48, 22, 15, 8, 12, 28][i],
+    }));
+    const face = (i) =>
+      '<span class="face" style="--bg:' +
+      ["#a6ded1", "#c5cafa", "#ffdeb0", "#d5eab1", "#ffc9cf", "#c9e5ff", "#e0d2f9"][i] +
+      '"><svg width="26" height="26" viewBox="0 0 26 26"><path fill="currentColor" d="M5 8h16v3h3v10H2V11h3zM' +
+      (i % 2 ? "5 4h3v4H5zM18 4h3v4h-3" : "11 3h4v5h-4") +
+      'z"/><path fill="white" d="M7 13h3v4H7zM16 13h3v4h-3z"/></svg></span>';
+    function summary(a) {
+      const fmt = (n) => n.toLocaleString("en-US"),
+        total = a.input + a.output;
+      const pct = Math.round((a.k / 128) * 100);
+      return (
+        '<div class="summary"><div class="row"><b>' +
+        a.name +
+        "</b><small>" +
+        a.model +
+        "</small></div>" +
+        "<strong>" +
+        fmt(total) +
+        "</strong> <small>tokens</small>" +
+        '<div class="split"><i style="width:' +
+        (100 * a.input) / total +
+        '%"></i></div>' +
+        '<div class="row"><small><em></em>输入</small>' +
+        fmt(a.input) +
+        '</div><div class="row"><small><em class="violet"></em>输出</small>' +
+        fmt(a.output) +
+        "</div>" +
+        '<div class="row"><small>上下文占用</small>' +
+        a.k +
+        "k / 128k · " +
+        pct +
+        "%</div>" +
+        '<div class="bar"><div style="width:' +
+        pct +
+        '%"></div></div>' +
+        "</div>"
+      );
+    }
+    function totals() {
+      const states = ["运行中", "已完成", "等待中", "失败", "已停止"];
+      const counts = states.map((st) => agents.slice(1).filter((b) => b.state === st).length);
+      return (
+        '<div class="row"><b>全部子任务</b><small>' +
+        agents.slice(1).length +
+        "</small></div>" +
+        states
+          .map((st, i) =>
+            i === 4 && !counts[i]
+              ? ""
+              : '<div class="row"><span><em style="background:' +
+                ["#16a679", "#8493b3", "#e6ab42", "#e16969", "#adb5bb"][i] +
+                '"></em>' +
+                st +
+                "</span><b>" +
+                counts[i] +
+                "</b></div>",
+          )
+          .join("")
+      );
+    }
+    function list() {
+      let h = "";
+      for (let [i, a] of agents.entries()) {
+        if (!i || i == 1 || i == 5)
+          h += '<div class="label">' + (!i ? "主控" : i == 1 ? "子任务 · 4" : "历史会话 · 2") + "</div>";
+        if ((tr(a.title) + a.name + a.model).toLowerCase().includes($("q").value.toLowerCase()))
+          h +=
+            '<button onclick="pick(' +
+            i +
+            ')" class="' +
+            (i == idx ? "active" : "") +
+            '">' +
+            face(i) +
+            "<span><b>" +
+            a.name +
+            "</b><br><small>" +
+            a.title +
+            '</small><span class="usage">' +
+            a.model +
+            "<b>" +
+            ((a.input + a.output) / 1000).toFixed(1) +
+            'k tokens</b></span></span><i title="' +
+            a.state +
+            '" class="push dot" style="background:' +
+            ({ 等待中: "#e6ab42", 失败: "#e16969", 已完成: "#a9b2bc", 已停止: "#adb5bb" }[a.state] || "#16a679") +
+            '"></i></button>';
+      }
+      $("list").innerHTML = tr(h);
+    }
+    function pick(i) {
+      agents[idx].draft = $("txt").value;
+      idx = i;
+      $("txt").value = agents[i].draft;
+      document.querySelector("nav").classList.remove("show");
+      draw();
+    }
+    function draw() {
+      let a = agents[idx],
+        stop = a.state == "已停止";
+      list();
+      $("totals").innerHTML = tr(totals());
+      $("mini").innerHTML = tr(summary(a));
+      $("head").innerHTML =
+        "<div><strong>" +
+        a.name +
+        '</strong>　<span class="pill">' +
+        (a.manual ? "人工接管" : a.state) +
+        "</span><br><small>Pi · " +
+        (idx ? "Child #0" + idx : "Main") +
+        '</small></div><div class="push"></div>' +
+        (stop
+          ? ""
+          : idx
+            ? '<button class="green" onclick="take()">' +
+              (a.manual ? "归还控制权" : "接管") +
+              '</button><button onclick="halt()">停止</button>'
+            : "");
+      $("feed").innerHTML =
+        '<center class="muted">今天 · 模拟会话</center><br><div class="bubble">' +
+        (idx == 1 ? "优化 ALAP 调度，保留现有接口。先验证 delay-aware 排序，再跑回归测试。" : a.title) +
+        '</div><div class="row">' +
+        face(idx) +
+        "<b>" +
+        a.name +
+        '</b><time>14:32</time></div><div class="msg">' +
+        a.log +
+        (idx == 1
+          ? '<details><summary>✓　Read　 src/scheduler/alap.ts</summary><pre>const ready = candidates.filter(isReady)</pre></details><details><summary>✓　Edit　 src/scheduler/alap.ts　 +1 −1</summary><pre>− ready.sort(byLevel)\n<span class="ok">+ ready.sort(byLevelThenDelay)</span></pre></details>'
+          : "") +
+        '<details open><summary>⌘　Bash　 <span class="muted">' +
+        a.cmd +
+        "</span></summary><pre>$ " +
+        a.cmd +
+        '\n<span id="out"></span></pre></details></div><div id="events"></div>';
+      $("txt").disabled = $("send").disabled = stop;
+      $("txt").placeholder = stop ? "会话已停止" : a.manual ? "直接指挥 " + a.name + "…" : "给 " + a.name + " 发送指令…";
+      $("hint").textContent = stop ? "只读" : a.manual ? "独占控制 · Main 已暂停派单" : "Enter 发送 · Shift + Enter 换行";
+      $("side").innerHTML =
+        '<button style="float:right" onclick="this.parentNode.classList.remove(&quot;show&quot;)">×</button><div class="mobileSummary">' +
+        summary(a) +
+        '</div><b>会话详情</b><div class="label">上下文占用</div><strong>' +
+        a.k +
+        'k <small>/ 128k tokens</small></strong><div class="bar"><div style="width:' +
+        a.k / 1.28 +
+        '%"></div></div><div class="row">使用率<b>' +
+        Math.round(a.k / 1.28) +
+        "%</b></div><hr><b>运行信息</b>" +
+        [
+          ["模型", a.model],
+          ["累计用量", (a.input + a.output).toLocaleString("en-US")],
+          ["输入", a.input.toLocaleString("en-US")],
+          ["输出", a.output.toLocaleString("en-US")],
+          ["思考强度", "High"],
+          ["状态", a.state],
+          ["待处理", '<span id="pending"></span>'],
+          ["控制方", a.manual ? "你" : idx ? "Main" : "自主"],
+        ]
+          .map((r) => '<div class="row"><small>' + r[0] + "</small>" + r[1] + "</div>")
+          .join("") +
+        "<hr><b>工作目录</b><p>~/projects/scheduler</p><hr><small>交互演示 · 所有命令和模型输出均为模拟，刷新后重置。</small>";
+      if (en) {
+        for (let id of ["head", "feed", "hint", "side"]) $(id).innerHTML = tr($(id).innerHTML);
+        $("txt").placeholder = tr($("txt").placeholder);
+      }
+      events();
+      live();
+    }
+    function events() {
+      let a = agents[idx];
+      $("pending").textContent = a.queue.length;
+      $("events").innerHTML =
+        a.events.map((e) => (e.startsWith("<p") ? tr(e) : e)).join("") +
+        a.queue.map((x) => '<div class="bubble">' + x + "<br><small>" + tr("等待当前工具结束") + "</small></div>").join("");
+      $("feed").scrollTop = $("feed").scrollHeight;
+    }
+    function note(a, s) {
+      a.events.push('<p class="muted">' + now() + "　" + s + "</p>");
+    }
+    function take() {
+      let a = agents[idx];
+      a.manual = !a.manual;
+      note(a, a.manual ? "已接管 · 暂停 Main 派单，当前工具继续执行" : "已归还 Main · 保留会话记录");
+      draw();
+    }
+    function halt() {
+      let a = agents[idx];
+      if (confirm(tr("停止 " + a.name + " 并撤销未送达的指令？"))) {
+        a.manual = false;
+        a.state = "已停止";
+        a.queue = [];
+        note(a, "已停止");
+        draw();
+      }
+    }
+    function live() {
+      let a = agents[idx];
+      $("out").textContent =
+        a.state == "运行中"
+          ? idx == 1
+            ? "tests/test_alap.py  " +
+              ".".repeat((t % 18) + 4) +
+              "\n" +
+              ((t % 24) + 1) +
+              " / 24 cases · batch " +
+              (1 + Math.floor(t / 24))
+            : tr(a.log) + "  " + t + "s"
+          : tr(a.state);
+    }
+    $("send").onclick = () => {
+      let a = agents[idx],
+        v = $("txt").value.trim();
+      if (!v || a.state == "已停止") return;
+      a.queue.push(esc(v));
+      $("txt").value = "";
+      a.state = "运行中";
+      draw();
+    };
+    $("txt").onkeydown = (e) => {
+      if (e.key == "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        $("send").click();
+      }
+    };
+    $("q").oninput = list;
+    $("menu").onclick = () => ($("side").classList.remove("show"), document.querySelector("nav").classList.toggle("show"));
+    $("info").onclick = () => (document.querySelector("nav").classList.remove("show"), $("side").classList.toggle("show"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.querySelectorAll(".show").forEach((el) => el.classList.remove("show"));
+    });
+    setInterval(() => {
+      t++;
+      live();
+      if (t % 4 == 0)
+        agents.forEach((a) => {
+          if (a.queue.length) {
+            for (let x of a.queue.splice(0)) {
+              a.events.push('<div class="bubble">' + x + "</div>");
+              note(a, a.name + " · 已在工具步骤结束后收到指令（模拟）");
+            }
+            if (a == agents[idx]) events();
+          }
+        });
+    }, 1000);
+    prefs();
+    draw();
+  </script>
+</html>
